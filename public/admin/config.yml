@@ -130,8 +130,9 @@ collections:
               - { label: Title, name: title, widget: string }
               - { label: Kind and year, name: kind, widget: string }
               - { label: Categories, name: cats, widget: list, required: false, hint: Must match the filter categories above. }
-              - { label: GitHub or project link, name: link, widget: string, required: false }
-              - { label: Screenshot, name: image, widget: image, required: false }
+              - { label: GitHub link, name: link, widget: string, required: false }
+              - { label: App or demo link, name: app, widget: string, required: false, hint: 'A live version people can open, for example https://quite-reader.vercel.app/.' }
+              - { label: Screenshot, name: image, widget: image, required: false, hint: 'Leave empty to use an automatic snapshot: the app homepage if there is an app link, otherwise the GitHub page.' }
               - { label: Summary, name: summary, widget: text }
               - *tags
               - *bullets

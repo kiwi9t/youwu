@@ -23,6 +23,8 @@ const searchIndex = [
 const title = `${profile.name} | Business & Data Analyst`;
 const description = profile.intro;
 const chevron = '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+const external = '<svg aria-hidden="true" class="ext" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>';
+const isGitHub = (url: string) => /^https?:\/\/(www\.)?github\.com\//.test(url);
 const icons: Record<string, string> = {
   film: '<rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3"/>',
   code: '<path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13 6l-2 12"/>',
@@ -183,9 +185,11 @@ const icons: Record<string, string> = {
           <div class="proj-grid only-overview" data-n={projects.length}>
             {projects.map((p, i) => (
               <article class={'proj item' + (i === 0 ? ' is-feature' : '')} data-item={p.id} data-tags={p.tags.join('|')} data-cats={(p.cats ?? []).join('|')}>
-                <div class="proj-media" aria-hidden={p.image ? undefined : 'true'}>
-                  {p.image ? <img src={asset(p.image)} alt={`${p.title} screenshot`} loading="lazy" /> : <span>{p.title}</span>}
-                </div>
+                {(p.app || p.link)
+                  ? <a class="proj-media" href={p.app || p.link} target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+                      {p.image ? <img src={asset(p.image)} alt="" loading="lazy" /> : <span>{p.title}</span>}
+                    </a>
+                  : <div class="proj-media" aria-hidden="true"><span>{p.title}</span></div>}
                 <div class="proj-body">
                   <p class="kind">{p.kind}</p>
                   <h3 id={'h-' + p.id}>{p.title}</h3>
@@ -193,7 +197,8 @@ const icons: Record<string, string> = {
                   <div class="chips">{p.tags.map((t) => <button type="button" class="chip" aria-pressed="false" data-tag={t}>{t}</button>)}</div>
                   <div class="actions">
                     <button type="button" class="toggle" aria-expanded="false" aria-controls={'p-' + p.id} data-open={p.id}>Show details<Fragment set:html={chevron} /></button>
-                    {p.link && <a href={p.link} target="_blank" rel="noopener">Code on GitHub</a>}
+                    {p.app && <a href={p.app} target="_blank" rel="noopener">Open app<Fragment set:html={external} /></a>}
+                    {p.link && <a href={p.link} target="_blank" rel="noopener">{isGitHub(p.link) ? 'Code on GitHub' : 'Project link'}<Fragment set:html={external} /></a>}
                   </div>
                   <div id={'p-' + p.id} class="panel" role="region" aria-labelledby={'h-' + p.id} hidden>
                     <ul>{p.bullets.map((b) => <li>{b}</li>)}</ul>

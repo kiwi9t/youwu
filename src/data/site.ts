@@ -9,6 +9,8 @@ import experienceData from './content/experience.json';
 import projectsData from './content/projects.json';
 import skillsData from './content/skills.json';
 import interestsData from './content/interests.json';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 
 type Shown = { show?: boolean };
 const visible = <T extends Shown>(list: T[] | undefined): T[] => (list ?? []).filter((x) => x.show !== false);
@@ -24,10 +26,19 @@ export type Item = {
   tags: string[];
   bullets: string[];
   cats?: string[];
+  // GitHub (or other code) link.
   link?: string;
+  // Live app or demo link.
+  app?: string;
   // Optional screenshot in /public, for example 'uploads/quiet-reader.png'.
+  // Left empty, a project falls back to the snapshot that `npm run snapshots` saved
+  // in public/snapshots/: the app's homepage if there is an app link, otherwise the GitHub page.
   image?: string;
 };
+
+const snapshot = (id: string): string | undefined =>
+  ['jpg', 'png'].map((ext) => `snapshots/${id}.${ext}`).find((f) => existsSync(join(process.cwd(), 'public', f)));
+
 
 const toItem = (x: any): Item => ({ ...x, tags: clean(x.tags), bullets: clean(x.bullets), cats: clean(x.cats) });
 
@@ -53,7 +64,9 @@ export const experience: Item[] = visible(experienceData.items as Shown[]).map(t
 export const projectCategories: string[] = clean(projectsData.categories);
 
 // The first project that matches the current filter is shown large.
-export const projects: Item[] = visible(projectsData.items as Shown[]).map(toItem);
+export const projects: Item[] = visible(projectsData.items as Shown[])
+  .map(toItem)
+  .map((p) => ({ ...p, image: p.image || snapshot(p.id) }));
 
 // A skill that also appears in an Experience or Project "tags" list becomes a clickable filter.
 export const skillGroups = visible(skillsData.groups).map((g) => ({ name: g.name, skills: clean<string>(g.skills) }));

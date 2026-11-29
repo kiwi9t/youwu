@@ -17,6 +17,7 @@
         "Product"
       ],
       "link": "https://github.com/kiwi9t/Quite-Reader",
+      "app": "https://quite-reader.vercel.app/",
       "summary": "An AI reading companion that gives second-language readers spoiler-safe vocabulary previews before each chapter. Live in the browser, no install needed.",
       "tags": [
         "LLM Agents",
